@@ -103,7 +103,7 @@ watch(
         </div>
 
         <div class="buy-row">
-          <span class="price">\${{ pokemon.base_experience || 100 }}</span>
+          <span class="price">R{{ pokemon.base_experience || 100 }}</span>
           <button
             class="add-btn"
             :class="{ 'in-cart': isInCart }"

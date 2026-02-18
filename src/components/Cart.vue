@@ -28,7 +28,7 @@ const cartStore = useCartStore()
         
         <div class="item-details">
           <h3 class="item-name">{{ item.pokemon.name }}</h3>
-          <p class="item-price">${{ (item.pokemon.base_experience || 100) * item.quantity }}</p>
+          <p class="item-price">R{{ (item.pokemon.base_experience || 100) * item.quantity }}</p>
         </div>
 
         <div class="item-quantity single">

@@ -49,7 +49,7 @@ function goToDetail() {
       <h3 class="pokemon-name">{{ pokemon.name }}</h3>
       <p class="pokemon-types">{{ types }}</p>
       <div class="card-footer">
-        <span class="price">${{ price }}</span>
+        <span class="price">R{{ price }}</span>
         <button 
           class="add-to-cart-btn" 
           :class="{ 'in-cart': isInCart }"
