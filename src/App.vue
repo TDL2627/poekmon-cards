@@ -1,44 +1,37 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useCartStore } from './stores/cart'
-import PokemonGrid from './components/PokemonGrid.vue'
-import Cart from './components/Cart.vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 const cartStore = useCartStore()
-const currentView = ref<'shop' | 'cart'>('shop')
-
-function goToShop() {
-  currentView.value = 'shop'
-}
-
-function goToCart() {
-  currentView.value = 'cart'
-}
+const route = useRoute()
 </script>
 
 <template>
   <div class="app">
     <header class="app-header">
-      <h1 class="logo">Pokemon Card Store</h1>
+      <RouterLink to="/" class="logo-link">
+        <h1 class="logo">Pokemon Card Store</h1>
+      </RouterLink>
       <nav class="nav">
-        <button 
-          @click="goToShop" 
-          :class="['nav-btn', { active: currentView === 'shop' }]"
+        <RouterLink
+          to="/"
+          class="nav-btn"
+          :class="{ active: route.name === 'shop' }"
         >
           Shop
-        </button>
-        <button 
-          @click="goToCart" 
-          :class="['nav-btn', { active: currentView === 'cart' }]"
+        </RouterLink>
+        <RouterLink
+          to="/cart"
+          class="nav-btn"
+          :class="{ active: route.name === 'cart' }"
         >
           Cart ({{ cartStore.itemCount }})
-        </button>
+        </RouterLink>
       </nav>
     </header>
 
     <main class="app-main">
-      <PokemonGrid v-if="currentView === 'shop'" />
-      <Cart v-if="currentView === 'cart'" />
+      <RouterView />
     </main>
   </div>
 </template>
@@ -72,6 +65,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
+}
+
+.logo-link {
+  text-decoration: none;
 }
 
 .logo {

@@ -2,10 +2,6 @@
 import { useCartStore } from '../stores/cart'
 
 const cartStore = useCartStore()
-
-function handleQuantityChange(pokemonId: number, newQuantity: number) {
-  cartStore.updateQuantity(pokemonId, newQuantity)
-}
 </script>
 
 <template>
@@ -35,20 +31,8 @@ function handleQuantityChange(pokemonId: number, newQuantity: number) {
           <p class="item-price">${{ (item.pokemon.base_experience || 100) * item.quantity }}</p>
         </div>
 
-        <div class="item-quantity">
-          <button 
-            @click="handleQuantityChange(item.pokemon.id, item.quantity - 1)"
-            class="qty-btn"
-          >
-            -
-          </button>
-          <span class="qty-value">{{ item.quantity }}</span>
-          <button 
-            @click="handleQuantityChange(item.pokemon.id, item.quantity + 1)"
-            class="qty-btn"
-          >
-            +
-          </button>
+        <div class="item-quantity single">
+          <span class="qty-value">1x</span>
         </div>
 
         <button 

@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
 import type { Pokemon } from '../services/pokemonApi'
 
@@ -7,8 +7,37 @@ export interface CartItem {
   quantity: number
 }
 
+const STORAGE_KEY = 'pokemon-card-store-cart'
+
 export const useCartStore = defineStore('cart', () => {
   const items = ref<CartItem[]>([])
+
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved) as CartItem[]
+        if (Array.isArray(parsed)) {
+          items.value = parsed
+        }
+      }
+    } catch (err) {
+      console.error('Failed to read cart from localStorage', err)
+    }
+  }
+
+  watch(
+    items,
+    (newItems) => {
+      if (typeof window === 'undefined') return
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(newItems))
+      } catch (err) {
+        console.error('Failed to save cart to localStorage', err)
+      }
+    },
+    { deep: true }
+  )
 
   const itemCount = computed(() => {
     return items.value.reduce((total, item) => total + item.quantity, 0)
@@ -23,15 +52,12 @@ export const useCartStore = defineStore('cart', () => {
 
   function addToCart(pokemon: Pokemon) {
     const existingItem = items.value.find(item => item.pokemon.id === pokemon.id)
-    
-    if (existingItem) {
-      existingItem.quantity++
-    } else {
-      items.value.push({
-        pokemon,
-        quantity: 1
-      })
-    }
+    if (existingItem) return
+
+    items.value.push({
+      pokemon,
+      quantity: 1,
+    })
   }
 
   function removeFromCart(pokemonId: number) {
@@ -47,7 +73,7 @@ export const useCartStore = defineStore('cart', () => {
       if (quantity <= 0) {
         removeFromCart(pokemonId)
       } else {
-        item.quantity = quantity
+        item.quantity = 1
       }
     }
   }

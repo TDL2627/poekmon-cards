@@ -1,9 +1,40 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onMounted, watch, computed } from 'vue'
 import { usePokemonStore } from '../stores/pokemon'
 import PokemonCard from './PokemonCard.vue'
 
 const pokemonStore = usePokemonStore()
+
+const visiblePages = computed(() => {
+  const total = pokemonStore.totalPages
+  const current = pokemonStore.currentPage
+  const maxVisible = 7
+
+  if (total <= maxVisible) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+
+  let start = current - 3
+  let end = current + 3
+
+  if (start < 1) {
+    end += 1 - start
+    start = 1
+  }
+
+  if (end > total) {
+    start -= end - total
+    end = total
+  }
+
+  start = Math.max(start, 1)
+
+  const pages: number[] = []
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+  return pages
+})
 
 onMounted(() => {
   pokemonStore.loadPokemonList(1)
@@ -54,7 +85,7 @@ function goToPage(page: number) {
         
         <div class="page-numbers">
           <button
-            v-for="page in pokemonStore.totalPages"
+            v-for="page in visiblePages"
             :key="page"
             @click="goToPage(page)"
             :class="['page-number', { active: page === pokemonStore.currentPage }]"
@@ -137,6 +168,8 @@ function goToPage(page: number) {
 .page-numbers {
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .page-number {
@@ -148,6 +181,23 @@ function goToPage(page: number) {
   cursor: pointer;
   font-weight: 600;
   min-width: 40px;
+}
+
+@media (max-width: 600px) {
+  .pokemon-grid-container {
+    padding: 1rem;
+  }
+
+  .page-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .page-number {
+    padding: 0.35rem 0.6rem;
+    min-width: 34px;
+    font-size: 0.85rem;
+  }
 }
 
 .page-number:hover {

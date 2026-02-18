@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useCartStore } from '../stores/cart'
 import type { Pokemon } from '../services/pokemonApi'
 
@@ -8,6 +9,7 @@ const props = defineProps<{
 }>()
 
 const cartStore = useCartStore()
+const router = useRouter()
 
 const imageUrl = computed(() => {
   return props.pokemon.sprites.other?.['official-artwork']?.front_default 
@@ -26,12 +28,20 @@ const types = computed(() => {
 const isInCart = computed(() => cartStore.isInCart(props.pokemon.id))
 
 function handleAddToCart() {
-  cartStore.addToCart(props.pokemon)
+  if (isInCart.value) {
+    cartStore.removeFromCart(props.pokemon.id)
+  } else {
+    cartStore.addToCart(props.pokemon)
+  }
+}
+
+function goToDetail() {
+  router.push({ name: 'pokemon-detail', params: { id: props.pokemon.id } })
 }
 </script>
 
 <template>
-  <div class="pokemon-card">
+  <div class="pokemon-card" @click="goToDetail">
     <div class="card-image">
       <img :src="imageUrl" :alt="pokemon.name" />
     </div>
@@ -43,9 +53,9 @@ function handleAddToCart() {
         <button 
           class="add-to-cart-btn" 
           :class="{ 'in-cart': isInCart }"
-          @click="handleAddToCart"
+          @click.stop="handleAddToCart"
         >
-          {{ isInCart ? 'In Cart' : 'Add to Cart' }}
+          {{ isInCart ? 'Remove from Cart' : 'Add to Cart' }}
         </button>
       </div>
     </div>
@@ -61,6 +71,7 @@ function handleAddToCart() {
   transition: transform 0.2s, box-shadow 0.2s;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
 }
 
 .pokemon-card:hover {
